@@ -2,10 +2,12 @@
 import cv2
 import numpy as np
 
+
 def tepi_acuan(mask):
     """Tepi acuan selebar 1 piksel dari sebuah mask biner (255 = objek)."""
     m = (mask > 0).astype(np.uint8)
     return ((m - cv2.erode(m, np.ones((3, 3), np.uint8))) > 0).astype(np.uint8) * 255
+
 
 def skor_tepi(prediksi, acuan, toleransi=2):
     """Presisi, recall, dan F1 tepi dengan toleransi jarak (piksel).
@@ -22,17 +24,20 @@ def skor_tepi(prediksi, acuan, toleransi=2):
     f1 = 0.0 if presisi + recall == 0 else 2 * presisi * recall / (presisi + recall)
     return round(presisi, 3), round(recall, 3), round(f1, 3)
 
+
 def iou(a, b):
     """Intersection over Union dua mask biner."""
     a, b = a > 0, b > 0
     gabungan = (a | b).sum()
     return 1.0 if gabungan == 0 else float((a & b).sum() / gabungan)
 
+
 def mask_daun_awal(img_bgr):
     """Mask daun sementara: ambang Otsu pada kanal saturasi (dibahas tuntas di P7)."""
     s = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)[:, :, 1]
     _, m = cv2.threshold(s, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     return m
+
 
 def bercak_awal(img_bgr, mask_daun, kanal=2, k=4.0):
     """Citra biner bercak sementara: piksel daun pada kanal terpilih yang lebih

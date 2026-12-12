@@ -3,12 +3,14 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
+
 def baca(path):
     """Membaca citra dan langsung memberi pesan jelas bila gagal."""
     img = cv2.imread(path)
     if img is None:
         raise FileNotFoundError(f"Citra tidak ditemukan: {path}")
     return img
+
 
 def tampil(daftar, judul, baris=1, ukuran=(14, 4)):
     """Menampilkan beberapa citra berdampingan. Citra 3 kanal dianggap BGR."""
@@ -23,7 +25,7 @@ def tampil(daftar, judul, baris=1, ukuran=(14, 4)):
         plt.title(jd)
         plt.axis("off")
     plt.tight_layout()
-    plt.show()
+
 
 def kontras_bercak(kanal, mask_daun, mask_bercak):
     """KB = |rerata bercak - rerata daun sehat| / simpangan baku daun sehat.
@@ -35,13 +37,11 @@ def kontras_bercak(kanal, mask_daun, mask_bercak):
         return float("nan")
     return abs(k[bercak].mean() - k[sehat].mean()) / (k[sehat].std() + 1e-6)
 
+
 def statistik(gray):
     """Ringkasan statistik intensitas untuk mendiagnosis mutu citra."""
-    return {
-        "rerata": round(float(gray.mean()), 1),
-        "simpangan_baku": round(float(gray.std()), 1),
-        "min": int(gray.min()), 
-        "maks": int(gray.max()),
-        "persen_gelap": round(100 * float((gray < 50).mean()), 1),
-        "persen_terang": round(100 * float((gray > 205).mean()), 1)
-    }
+    return {"rerata": round(float(gray.mean()), 1),
+            "simpangan_baku": round(float(gray.std()), 1),
+            "min": int(gray.min()), "maks": int(gray.max()),
+            "persen_gelap": round(100 * float((gray < 50).mean()), 1),
+            "persen_terang": round(100 * float((gray > 205).mean()), 1)}
